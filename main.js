@@ -1,44 +1,58 @@
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-
-// 2. تسجيل ScrollTrigger ليتمكن GSAP من استخدامه
-gsap.registerPlugin(ScrollTrigger);
-
-// 3. كود الحركة الخاص بتقليب الصورة مع التمرير (مثالنا السابق)
-
-gsap.to(".hero-image", {
-    // تقليب ودوران الصورة
-    rotation: 360,
-    scale: 1.2,
-    
-    scrollTrigger: {
-        trigger: ".hero-section", // العنصر الحاوي (القسم)
-        start: "top top",
-        end: "bottom top",
-        scrub: true,
+document.addEventListener("DOMContentLoaded", () => {
+    filterSelection("all");
+    const navToggle = document.querySelector('.nav-toggle');
+    const navLinks = document.querySelector('.nav-links');
+    if (navToggle && navLinks) {
+        navToggle.addEventListener('click', () => {
+            const expanded = navToggle.getAttribute('aria-expanded') === 'true';
+            navLinks.classList.toggle('nav-open');
+            navToggle.setAttribute('aria-expanded', String(!expanded));
+        });
     }
 });
 
-gsap.to(".hero-text", {
-    // حركة النص (التحرك للأعلى والاختفاء)
-    y: -200,
-    opacity: 0,
-    
-    scrollTrigger: {
-        trigger: ".hero-section",
-        start: "top top",
-        end: "center top", 
-        scrub: true,
+function filterSelection(category) {
+    const items = document.querySelectorAll(".filter-item");
+    if (!items.length) return;
+    items.forEach(item => {
+        const itemCategory = item.dataset.category || '';
+        const matches = category === "all" || itemCategory === category || item.classList.contains(category);
+        item.classList.toggle("hide", !matches);
+    });
+
+    document.querySelectorAll(".category-card").forEach(card => {
+        card.classList.toggle("active", card.dataset.cat === category);
+    });
+}
+
+function toggleSubArea(title) {
+    const area = document.getElementById('subArea');
+    if (!area) return;
+    area.classList.remove('d-none');
+    const target = document.getElementById('subAreaTitle');
+    if (target) target.innerText = title;
+    window.scrollTo({
+        top: area.offsetTop - 100,
+        behavior: 'smooth'
+    });
+}
+
+if (typeof gsap !== "undefined") {
+    gsap.registerPlugin(ScrollTrigger);
+    const hero = document.querySelector(".hero-image");
+    if (hero) {
+        gsap.to(hero, {
+            rotation: 360,
+            scale: 1.05,
+            duration: 2,
+            repeat: -1,
+            ease: "none",
+            scrollTrigger: {
+                trigger: hero,
+                start: "top bottom",
+                end: "bottom top",
+                scrub: true,
+            }
+        });
     }
-});
-function filterSelection(c) {
-  var x, i;
-  x = document.getElementsByClassName("filter-item");
-  if (c == "all") c = "";
-  for (i = 0; i < x.length; i++) {
-    x[i].style.display = "none"; // إخفاء الكل
-    if (x[i].className.indexOf(c) > -1) {
-      x[i].style.display = "block"; // إظهار المختار فقط
-    }
-  }
 }
